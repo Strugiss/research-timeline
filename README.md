@@ -3,10 +3,12 @@
 **Track, visualize, and export research timelines — from first AI interaction to scientific discovery.**
 
 [![CI](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml)
+[![Docs](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml/badge.svg)](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml)
+[![Coverage](https://img.shields.io/badge/coverage-%E2%89%A575%25-brightgreen)](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/research-timeline)](https://pypi.org/project/research-timeline/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23247547.svg)](https://doi.org/10.5281/zenodo.23247547)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 
 `research-timeline` documents the **process** of research, not just its artifacts: every milestone of a project (the first AI interaction that shaped the protocol, the first QPU commit with its evidence, pivots, controls, submissions, publications) is recorded in a single versioned JSON file with typed events, quantitative metrics, and supporting evidence.
 
@@ -56,6 +58,15 @@ By tag:
 | **Filters & stats** | `--type`, `--tag`, `--since`, `--until`; duration window, per-type and per-tag counts |
 | **Date ranges** | `--end-date` turns a point event into a range (rendered as a bar in the Gantt) |
 | **Git-native storage** | One human-readable, diff-friendly JSON file — zero lock-in |
+
+## How it compares
+
+A Markdown log or a notebook is readable but not machine-checkable.
+`research-timeline` keeps the narrative and adds a typed, validated record:
+JSON Schema validation, deterministic exports (LaTeX, Markdown, HTML, JSON-LD,
+PROV-O, CSV, Gantt), and traceability from each claim to its evidence (commit,
+QPU job ID, DOI). General timeline generators do not model research evidence
+or the declared AI role.
 
 ## Install
 

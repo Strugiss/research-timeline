@@ -71,6 +71,11 @@
             "format": "date",
             "description": "Event date (ISO 8601)"
           },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Optional end date for a range (ISO 8601)"
+          },
           "description": {
             "type": "string",
             "description": "Human-readable description of the event"

@@ -70,6 +70,7 @@ Each event has:
 | `id` | yes | `T0`–`Tn`, `pivot`, `control`, `submission`, `publication`, `milestone` — must be unique |
 | `type` | yes | Event type (free text, usually the same as the ID) |
 | `date` | yes | ISO 8601 date (`YYYY-MM-DD`) |
+| `end_date` | no | Optional ISO 8601 end date for a range; must be on or after `date` |
 | `description` | yes | Human-readable description |
 | `tags` | no | Array of category strings |
 | `metrics` | no | Free-form key/value pairs with quantitative results (z-scores, shots, MI, backend, …) |

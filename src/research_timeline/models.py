@@ -53,6 +53,7 @@ class Event(BaseModel):
     id: str = Field(..., pattern=r"^T([0-9]+|n)$|^(pivot|control|submission|publication|milestone)$", description="Event identifier (T0, T1, T2, Tn, pivot, control, submission, publication, milestone)")
     event_type: str = Field(..., description="Event type", alias="type")
     event_date: date = Field(..., description="Event date (ISO 8601)", alias="date")
+    end_date: Optional[date] = Field(None, description="Optional end date for a range (ISO 8601)")
     description: str = Field(..., description="Human-readable description of the event")
     tags: List[str] = Field(default_factory=list, description="Tags for categorization")
     metrics: Optional[Dict[str, Any]] = Field(None, description="Quantitative metrics for the event (arbitrary key-value pairs)")

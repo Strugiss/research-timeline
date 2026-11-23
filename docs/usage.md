@@ -116,7 +116,7 @@ research-timeline export --format prov -o timeline_prov.jsonld --file timeline.j
 | Option | Description |
 |--------|-------------|
 | `--format` | `latex`, `markdown`, `html`, `jsonld`, `csv`, `gantt`, `prov` (default `latex`) |
-| `--output`, `-o` | Output file (default: print to stdout) |
+| `--output`, `-o` | Output file (default: print to stdout); refuses to overwrite the input timeline |
 | `--file`, `-f` | Timeline file |
 
 - **LaTeX** — a `table` environment ready for manuscripts and reports
@@ -134,6 +134,8 @@ research-timeline validate --file timeline.json
 ```
 
 Validates against the shipped JSON Schema (draft-07), including ISO-date checks.
+It also rejects duplicate event IDs and `end_date` values that are invalid or
+earlier than `date`.
 Prints `[OK] Timeline is valid!` on success, or a list of errors with exit code 1 (CI-friendly).
 
 ## `stats` — summary statistics
@@ -143,4 +145,5 @@ research-timeline stats --file timeline.json
 ```
 
 Prints the event count, the date window, and per-type / per-tag counts.
-Pass `--json` for machine-readable output.
+The date window includes `end_date` when present; point events use their start
+date. Pass `--json` for machine-readable output.

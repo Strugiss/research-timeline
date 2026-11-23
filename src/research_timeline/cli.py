@@ -6,6 +6,7 @@ scientific discovery. Commands: ``init``, ``log``, ``list``, ``export``,
 JSON-LD, W3C PROV-O (JSON-LD), CSV, and TikZ Gantt.
 """
 
+import builtins
 import html
 import json
 import re
@@ -88,6 +89,41 @@ def validate_timeline(timeline: dict) -> List[str]:
                       key=lambda e: [str(p) for p in e.absolute_path]):
         where = "/".join(str(p) for p in err.absolute_path) or "(root)"
         problems.append(f"{where}: {err.message}")
+
+    # Controlli non esprimibili in JSON Schema draft-07.
+    events = timeline.get("events", [])
+    if isinstance(events, builtins.list):
+        seen: dict[str, int] = {}
+        for idx, event in enumerate(events):
+            if not isinstance(event, dict):
+                continue
+            event_id = event.get("id")
+            if event_id:
+                if event_id in seen:
+                    problems.append(
+                        f"events/{idx}/id: duplicate id '{event_id}' "
+                        f"(first at events/{seen[event_id]}/id)")
+                else:
+                    seen[event_id] = idx
+
+            start = event.get("date")
+            start_d = None
+            if isinstance(start, str):
+                try:
+                    start_d = date.fromisoformat(start)
+                except ValueError:
+                    problems.append(f"events/{idx}/date: invalid date '{start}'")
+
+            end = event.get("end_date")
+            if isinstance(end, str):
+                try:
+                    end_d = date.fromisoformat(end)
+                except ValueError:
+                    problems.append(f"events/{idx}/end_date: invalid date '{end}'")
+                else:
+                    if start_d is not None and end_d < start_d:
+                        problems.append(
+                            f"events/{idx}/end_date: '{end}' is before date '{start}'")
     return problems
 
 
@@ -282,14 +318,15 @@ def edit(
     with open(timeline_file, 'r', encoding='utf-8') as f:
         timeline = json.load(f)
 
-    target = None
-    for existing in timeline.get("events", []):
-        if existing.get("id") == event_id.strip():
-            target = existing
-            break
-    if target is None:
+    matches = [e for e in timeline.get("events", [])
+               if e.get("id") == event_id.strip()]
+    if not matches:
         print(f"[ERROR] Event ID {event_id} not found")
         raise typer.Exit(1)
+    if len(matches) > 1:
+        print(f"[ERROR] Event ID {event_id} is ambiguous: {len(matches)} events match")
+        raise typer.Exit(1)
+    target = matches[0]
 
     if description is not None:
         target["description"] = description
@@ -328,15 +365,26 @@ def remove(
         timeline = json.load(f)
 
     events = timeline.get("events", [])
-    remaining = [e for e in events if e.get("id") != event_id.strip()]
-    if len(remaining) == len(events):
+    matches = [e for e in events if e.get("id") == event_id.strip()]
+    if not matches:
         print(f"[ERROR] Event ID {event_id} not found")
         raise typer.Exit(1)
+    if len(matches) > 1:
+        print(f"[ERROR] Event ID {event_id} is ambiguous: {len(matches)} events match")
+        raise typer.Exit(1)
+
+    pre_problems = validate_timeline(timeline)
+    if pre_problems:
+        print("[ERROR] Removal rejected: timeline is invalid before removal:")
+        for problem in pre_problems:
+            print(f"  [ERROR] {problem}")
+        raise typer.Exit(1)
+
     if not yes and not typer.confirm(f"Remove event {event_id}?"):
         print("[ERROR] Aborted: event not removed")
         raise typer.Exit(1)
 
-    timeline["events"] = remaining
+    timeline["events"] = [e for e in events if e is not matches[0]]
     timeline["updated_at"] = str(date.today())
 
     problems = validate_timeline(timeline)
@@ -413,6 +461,10 @@ def export(
     """Export the timeline to LaTeX, Markdown, HTML, JSON-LD, PROV-O, CSV, or Gantt (TikZ)."""
     if not Path(timeline_file).exists():
         print(f"[ERROR] Timeline file not found: {timeline_file}")
+        raise typer.Exit(1)
+
+    if output is not None and Path(output).resolve() == Path(timeline_file).resolve():
+        print("[ERROR] Refusing to overwrite the input timeline with an export")
         raise typer.Exit(1)
 
     with open(timeline_file, 'r', encoding='utf-8') as f:
@@ -569,12 +621,23 @@ def stats(
         for tg in e.get("tags", []):
             tags[tg] = tags.get(tg, 0) + 1
 
-    dates = [e.get("date", "") for e in events if e.get("date")]
-    d0 = min(dates)
-    d1 = max(dates)
-    try:
-        window_days = (date.fromisoformat(d1) - date.fromisoformat(d0)).days
-    except ValueError:
+    date_values = []
+    for e in events:
+        start = e.get("date")
+        end = e.get("end_date") or start
+        if start:
+            date_values.append(start)
+        if end:
+            date_values.append(end)
+    if date_values:
+        d0 = min(date_values)
+        d1 = max(date_values)
+        try:
+            window_days = (date.fromisoformat(d1) - date.fromisoformat(d0)).days
+        except ValueError:
+            window_days = 0
+    else:
+        d0 = d1 = ""
         window_days = 0
 
     if json_out:
@@ -640,6 +703,14 @@ def export_latex(timeline: dict) -> str:
     return "\n".join(lines)
 
 
+def markdown_escape(value: object) -> str:
+    """Escape a value for a Markdown table cell.
+
+    A literal pipe would split the cell; a newline would break the row.
+    """
+    return str(value).replace("|", "\\|").replace("\n", "<br>")
+
+
 def export_markdown(timeline: dict) -> str:
     """Export the timeline as a Markdown table (portable, README-friendly).
 
@@ -661,7 +732,10 @@ def export_markdown(timeline: dict) -> str:
         if evidence.get("job_ids"):
             evidence_str += f"jobs: {', '.join(evidence['job_ids'][:3])} "
 
-        lines.append(f"| {event['id']} | {event['date']} | {event['description'][:60]} | {metrics_str} | {evidence_str} |")
+        lines.append(
+            f"| {markdown_escape(event['id'])} | {markdown_escape(event['date'])} | "
+            f"{markdown_escape(event['description'][:60])} | {markdown_escape(metrics_str)} | "
+            f"{markdown_escape(evidence_str)} |")
 
     return "\n".join(lines)
 
