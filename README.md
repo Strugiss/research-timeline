@@ -6,7 +6,7 @@
 [![Docs](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml/badge.svg)](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml)
 [![Coverage](https://img.shields.io/badge/coverage-%E2%89%A575%25-brightgreen)](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/research-timeline)](https://pypi.org/project/research-timeline/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24843454.svg)](https://doi.org/10.5281/zenodo.24843454)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23247546.svg)](https://doi.org/10.5281/zenodo.23247546)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 
@@ -22,7 +22,7 @@
 
 ## Terminal preview
 
-Real output (v0.3.1, Typer + rich):
+Real output (v0.3.2, Typer + rich):
 
 ```console
 $ research-timeline init -n "PASM DTC Discovery" -d "Classical prethermal DTC via PASM on IBM Quantum" -a "Alessandro Tulli" -o timeline.json
@@ -120,7 +120,7 @@ If you use `research-timeline` in your research, please cite it:
   author  = {Tulli, Alessandro},
   title   = {research-timeline: track, validate, and export the research process as a typed JSON timeline},
   year    = {2026},
-  doi     = {10.5281/zenodo.24843454},
+  doi     = {10.5281/zenodo.23247546},
   url     = {https://github.com/Strugiss/research-timeline},
   license = {MIT}
 }
@@ -131,7 +131,7 @@ A machine-readable citation is provided in [CITATION.cff](CITATION.cff).
 ## Community & archive
 
 - pyOpenSci software submission: [issue #338](https://github.com/pyOpenSci/software-submission/issues/338)
-- Archived on Zenodo: [10.5281/zenodo.24843454](https://doi.org/10.5281/zenodo.24843454)
+- Archived on Zenodo: [10.5281/zenodo.23247546](https://doi.org/10.5281/zenodo.23247546)
 - Software Heritage: `swh:1:snp:bd23b09c0b6acfa123a73eb45806e7a31b3d844a`
 
 ## Links

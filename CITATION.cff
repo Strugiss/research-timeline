@@ -14,8 +14,8 @@ authors:
   - family-names: Tulli
     given-names: Alessandro
     orcid: "https://orcid.org/0009-0008-9201-6080"
-version: 0.3.1
-doi: 10.5281/zenodo.24843454
+version: 0.3.2
+doi: 10.5281/zenodo.23247546
 date-released: "2026-12-04"
 license: MIT
 repository-code: "https://github.com/Strugiss/research-timeline"

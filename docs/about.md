@@ -33,7 +33,7 @@ so that "how the research happened" is as reproducible as the results themselves
 
 - **Author**: Alessandro Tulli (independent researcher, N47Lab)
 - **Used by**: the PASM DTC Discovery program on IBM Quantum hardware (see [Examples](examples.md))
-- **Archived**: [Zenodo](https://doi.org/10.5281/zenodo.24843454) · [Software Heritage](https://archive.softwareheritage.org/swh:1:snp:bd23b09c0b6acfa123a73eb45806e7a31b3d844a/)
+- **Archived**: [Zenodo](https://doi.org/10.5281/zenodo.23247546) · [Software Heritage](https://archive.softwareheritage.org/swh:1:snp:bd23b09c0b6acfa123a73eb45806e7a31b3d844a/)
 - **Peer review**: [pyOpenSci submission #338](https://github.com/pyOpenSci/software-submission/issues/338)
 
 ## License

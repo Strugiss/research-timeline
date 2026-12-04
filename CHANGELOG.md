@@ -3,6 +3,13 @@
 All notable changes to research-timeline are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
+## [0.3.2] - 2026-12-04
+
+### Fixed
+- Packaging metadata only: README and CITATION now use the Zenodo **concept
+  DOI** (`10.5281/zenodo.23247546`), so the citation stays valid across
+  versions. No code changes compared with 0.3.1.
+
 ## [0.3.1] - 2026-12-04
 
 ### Fixed
