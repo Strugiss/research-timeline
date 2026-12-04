@@ -131,7 +131,7 @@ A machine-readable citation is provided in [CITATION.cff](CITATION.cff).
 
 - pyOpenSci software submission: [issue #338](https://github.com/pyOpenSci/software-submission/issues/338)
 - Archived on Zenodo: [10.5281/zenodo.23247546](https://doi.org/10.5281/zenodo.23247546)
-- Software Heritage: `swh:1:snp:b0f8040e61f66328eaf230f7bb2b772e342aba82`
+- Software Heritage: `swh:1:snp:6757d33a1765a99d106685de0d210cd9a6027974`
 
 ## Links
 
