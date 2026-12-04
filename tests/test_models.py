@@ -35,7 +35,7 @@ def test_basic_timeline():
     }
 
     model = ResearchTimeline.model_validate(timeline)
-    assert model.project["name"] == "Test Project"
+    assert model.project.name == "Test Project"
     assert len(model.events) == 1
 
 

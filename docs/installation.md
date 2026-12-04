@@ -22,7 +22,7 @@ pip install -e ".[dev]"
 
 ## Requirements
 
-- Python >= 3.10
+- Python >= 3.11
 - Dependencies: `typer`, `pydantic` (>= 2.5), `rich`, `jsonschema`
 
 The package is pure Python, offline-friendly, and free of cloud dependencies.

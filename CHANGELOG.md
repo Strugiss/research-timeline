@@ -3,18 +3,26 @@
 All notable changes to research-timeline are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
-## [Unreleased]
+## [0.3.1] - 2026-12-04
 
 ### Fixed
-- `export` refuses to overwrite the input timeline (`-o` pointing to `--file`).
+- `export` refuses to overwrite the input timeline, **including hard links**
+  (`os.path.samefile`), with a regression test.
+- Markdown export normalises Windows CRLF/CR so a description cannot split a
+  table row.
+- Pydantic `Event.model_dump()` now uses the schema keys (`type`/`date`);
+  `ResearchTimeline` validates project/author/events, duplicate IDs and
+  `end_date >= date`.
+- LaTeX, Markdown, HTML and JSON-LD exports preserve DOI, job IDs and
+  data/code links (previously partial or absent).
 - `validate`, `edit` and `remove` reject duplicate event IDs; `edit` and
   `remove` refuse ambiguous IDs instead of silently picking or deleting.
 - `end_date` is now in the JSON Schema and validated (`format: date`,
   `end_date >= date`); invalid or reversed ranges are rejected.
 - `stats` includes `end_date` in the date window (point events use `date`).
 - Markdown export escapes literal `|` and line breaks in table cells.
-- Python 3.10 reached end of life: minimum is 3.11; CI matrix is 3.11–3.14.
-- README: docs/coverage badges and a “How it compares” section.
+- Python 3.10 reached end of life: minimum is 3.11; CI matrix is 3.11-3.14.
+- README: docs/coverage badges and a "How it compares" section.
 
 ## [v0.3.0] - 2026-10-08
 

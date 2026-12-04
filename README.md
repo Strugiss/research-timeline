@@ -22,7 +22,7 @@
 
 ## Terminal preview
 
-Real output (v0.2.4, Typer + rich):
+Real output (v0.3.1, Typer + rich):
 
 ```console
 $ research-timeline init -n "PASM DTC Discovery" -d "Classical prethermal DTC via PASM on IBM Quantum" -a "Alessandro Tulli" -o timeline.json
@@ -38,7 +38,7 @@ $ research-timeline validate -f timeline.json
 
 $ research-timeline stats -f timeline.json
 Events:      1
-Date window: 2026-09-14 .. 2026-09-14 (0 days)
+Date window: 2026-12-04 .. 2026-12-04 (0 days)
 By type:
   T1             1
 By tag:

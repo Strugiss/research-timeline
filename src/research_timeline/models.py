@@ -7,11 +7,13 @@ by downstream tools to validate or construct timelines programmatically.
 from datetime import date
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class ProjectInfo(BaseModel):
     """Project metadata: name, description, and research domain."""
+
+    model_config = ConfigDict(extra="allow")
 
     name: str = Field(..., description="Project name")
     description: str = Field(..., description="Brief project description")
@@ -20,6 +22,8 @@ class ProjectInfo(BaseModel):
 
 class Author(BaseModel):
     """Author metadata, including the declared role of AI (``ai_role``)."""
+
+    model_config = ConfigDict(extra="allow")
 
     name: str = Field(..., description="Author name")
     affiliation: str = Field(..., description="Institutional affiliation (or 'independent')")
@@ -50,6 +54,8 @@ class Metrics(BaseModel):
 class Event(BaseModel):
     """A typed timeline event with optional metrics and evidence."""
 
+    model_config = ConfigDict(extra="allow", serialize_by_alias=True)
+
     id: str = Field(..., pattern=r"^T([0-9]+|n)$|^(pivot|control|submission|publication|milestone)$", description="Event identifier (T0, T1, T2, Tn, pivot, control, submission, publication, milestone)")
     event_type: str = Field(..., description="Event type", alias="type")
     event_date: date = Field(..., description="Event date (ISO 8601)", alias="date")
@@ -59,16 +65,36 @@ class Event(BaseModel):
     metrics: Optional[Dict[str, Any]] = Field(None, description="Quantitative metrics for the event (arbitrary key-value pairs)")
     evidence: Optional[Dict[str, Any]] = Field(None, description="Supporting evidence for the event")
 
+    @model_validator(mode="after")
+    def _end_after_start(self):
+        """Reject an end date that precedes the event date."""
+        if self.end_date is not None and self.end_date < self.event_date:
+            raise ValueError("end_date cannot be before date")
+        return self
+
 
 class ResearchTimeline(BaseModel):
     """A complete timeline document (project, author, events)."""
 
-    project: dict = Field(..., description="Project information")
-    author: dict = Field(..., description="Author information")
-    events: List[dict] = Field(default_factory=list, description="Timeline events")
+    model_config = ConfigDict(extra="allow")
+
+    project: ProjectInfo = Field(..., description="Project information")
+    author: Author = Field(..., description="Author information")
+    events: List[Event] = Field(default_factory=list, description="Timeline events")
     created_at: date = Field(default_factory=date.today, description="Timeline creation date")
     updated_at: date = Field(default_factory=date.today, description="Last update date")
     version: str = Field(default="1.0", description="Timeline schema version")
+
+    @model_validator(mode="after")
+    def _coherent(self):
+        """Reject duplicate event IDs and inconsistent date ranges."""
+        ids = [event.id for event in self.events]
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate event id")
+        for event in self.events:
+            if event.end_date is not None and event.end_date < event.event_date:
+                raise ValueError(f"end_date before date for {event.id}")
+        return self
 
 
 if __name__ == "__main__":

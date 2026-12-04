@@ -11,10 +11,13 @@ Covered:
 import json
 import os
 import tempfile
+from datetime import date
 
+import pytest
 from typer.testing import CliRunner
 
 from research_timeline.cli import app
+from research_timeline.models import Event, ResearchTimeline
 
 runner = CliRunner()
 
@@ -184,3 +187,93 @@ def test_markdown_escapes_pipe():
 
     assert result.exit_code == 0
     assert "baseline \\| control" in result.stdout
+
+
+def test_export_refuses_hardlink_overwrite():
+    """A hard link to the input must be rejected: same inode, not same path."""
+    path = _tmp_path()
+    _init(path)
+    link = path + ".hardlink"
+    try:
+        os.link(path, link)
+    except OSError as exc:
+        pytest.skip(f"hard links not available: {exc}")
+
+    with open(path, "rb") as f:
+        before = f.read()
+
+    result = runner.invoke(app, [
+        "export", "--format", "csv", "--file", path, "-o", link,
+    ])
+
+    assert result.exit_code == 1
+    assert "Refusing to overwrite" in result.stdout
+    with open(path, "rb") as f:
+        assert f.read() == before
+
+
+def test_markdown_normalises_crlf():
+    """A Windows-style line break must not split a Markdown table row."""
+    path = _tmp_path()
+    _write(path, [_event("T1", "2026-01-01", description="riga1\r\nriga2")])
+
+    result = runner.invoke(app, [
+        "export", "--format", "markdown", "--file", path,
+    ])
+
+    assert result.exit_code == 0
+    assert "\r" not in result.stdout
+    assert "riga1<br>riga2" in result.stdout
+
+
+def test_evidence_preserved_in_exports():
+    """Doi/data/code links and all job IDs must reach the main exports."""
+    path = _tmp_path()
+    _write(path, [_event(
+        "T1", "2026-01-01", description="evidence check",
+        evidence={
+            "git_commit": "abc1234",
+            "job_ids": ["job1", "job2"],
+            "data_links": ["https://doi.org/10.5281/zenodo.1"],
+            "code_links": ["https://github.com/Strugiss/research-timeline"],
+        },
+    )])
+
+    checks = {
+        "latex": ["data: https://doi.org/10.5281/zenodo.1", "jobs: job1, job2"],
+        "markdown": ["data: https://doi.org/10.5281/zenodo.1", "jobs: job1, job2"],
+        "html": ["data: https://doi.org/10.5281/zenodo.1", "jobs: job1, job2"],
+        "jsonld": ["https://doi.org/10.5281/zenodo.1", "job1"],
+    }
+    for fmt, needles in checks.items():
+        result = runner.invoke(app, ["export", "--format", fmt, "--file", path])
+        assert result.exit_code == 0, result.stdout
+        for needle in needles:
+            assert needle in result.stdout, (fmt, needle)
+
+
+def test_event_model_dump_uses_schema_keys():
+    event = Event(id="T1", type="T1", date="2026-01-01", description="x")
+    data = event.model_dump()
+    assert data["type"] == "T1"
+    assert data["date"] == date(2026, 1, 1)
+    assert "event_type" not in data
+    assert "event_date" not in data
+
+
+def test_research_timeline_rejects_duplicate_ids():
+    data = {
+        "project": {"name": "P", "description": "D", "domain": "quantum"},
+        "author": {"name": "A", "affiliation": "independent", "background": "none", "ai_role": "co_pilot"},
+        "events": [
+            {"id": "T1", "type": "T1", "date": "2026-01-01", "description": "a"},
+            {"id": "T1", "type": "T1", "date": "2026-01-02", "description": "b"},
+        ],
+    }
+    with pytest.raises(ValueError):
+        ResearchTimeline(**data)
+
+
+def test_event_rejects_end_date_before_start():
+    with pytest.raises(ValueError):
+        Event(id="T1", type="T1", date="2026-02-01", end_date="2026-01-01", description="x")

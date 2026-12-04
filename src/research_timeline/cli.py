@@ -9,6 +9,7 @@ JSON-LD, W3C PROV-O (JSON-LD), CSV, and TikZ Gantt.
 import builtins
 import html
 import json
+import os
 import re
 from datetime import date
 from pathlib import Path
@@ -32,6 +33,41 @@ _SCHEMA_CANDIDATES = (
     Path(__file__).resolve().parent / "timeline.schema.json",                 # packaged copy
     Path(__file__).resolve().parents[2] / "schema" / "timeline.schema.json",  # repo copy
 )
+
+
+def _same_file(a: str | Path, b: str | Path) -> bool:
+    """True if two paths refer to the same file, including hard links.
+
+    ``Path.resolve()`` compares paths, not inodes: two hard links to the same
+    file resolve differently and would slip past the overwrite guard.
+    """
+    try:
+        if os.path.exists(a) and os.path.exists(b):
+            return os.path.samefile(a, b)
+    except OSError:
+        pass
+    return Path(a).resolve() == Path(b).resolve()
+
+
+def _evidence_text(evidence: dict) -> str:
+    """Render every evidence field as a compact string for table exports."""
+    if not evidence:
+        return ""
+    parts = []
+    if evidence.get("git_commit"):
+        parts.append(f"git {str(evidence['git_commit'])[:8]}")
+    if evidence.get("job_ids"):
+        parts.append("jobs: " + ", ".join(str(x) for x in evidence["job_ids"]))
+    if evidence.get("data_links"):
+        parts.append("data: " + ", ".join(str(x) for x in evidence["data_links"]))
+    if evidence.get("code_links"):
+        parts.append("code: " + ", ".join(str(x) for x in evidence["code_links"]))
+    known = {"git_commit", "job_ids", "data_links", "code_links"}
+    for key, value in evidence.items():
+        if key in known or value in (None, "", [], {}):
+            continue
+        parts.append(f"{key}: {value}")
+    return "; ".join(parts)
 
 # LaTeX special characters (escaped in table/Gantt exports)
 _LATEX_SPECIAL = {
@@ -463,7 +499,7 @@ def export(
         print(f"[ERROR] Timeline file not found: {timeline_file}")
         raise typer.Exit(1)
 
-    if output is not None and Path(output).resolve() == Path(timeline_file).resolve():
+    if output is not None and _same_file(output, timeline_file):
         print("[ERROR] Refusing to overwrite the input timeline with an export")
         raise typer.Exit(1)
 
@@ -682,12 +718,7 @@ def export_latex(timeline: dict) -> str:
     for event in timeline.get("events", []):
         metrics = event.get("metrics", {})
         metrics_str = ", ".join(f"{k}={v}" for k, v in metrics.items() if v is not None) if metrics else ""
-        evidence = event.get("evidence", {})
-        evidence_str = ""
-        if evidence.get("git_commit"):
-            evidence_str += f"git {evidence['git_commit'][:8]} "
-        if evidence.get("job_ids"):
-            evidence_str += f"jobs: {', '.join(evidence['job_ids'][:3])} "
+        evidence_str = _evidence_text(event.get("evidence", {}))
 
         lines.append(
             f"{latex_escape(event['id'])} & {latex_escape(event['date'])} & "
@@ -706,9 +737,11 @@ def export_latex(timeline: dict) -> str:
 def markdown_escape(value: object) -> str:
     """Escape a value for a Markdown table cell.
 
-    A literal pipe would split the cell; a newline would break the row.
+    A literal pipe would split the cell; a newline would break the row. CRLF
+    and lone CR are normalised first so Windows input cannot split a row.
     """
-    return str(value).replace("|", "\\|").replace("\n", "<br>")
+    text = str(value).replace("\r\n", "\n").replace("\r", "\n")
+    return text.replace("|", "\\|").replace("\n", "<br>")
 
 
 def export_markdown(timeline: dict) -> str:
@@ -725,12 +758,7 @@ def export_markdown(timeline: dict) -> str:
     for event in timeline.get("events", []):
         metrics = event.get("metrics", {})
         metrics_str = ", ".join(f"{k}={v}" for k, v in metrics.items() if v is not None) if metrics else ""
-        evidence = event.get("evidence", {})
-        evidence_str = ""
-        if evidence.get("git_commit"):
-            evidence_str += f"git {evidence['git_commit'][:8]} "
-        if evidence.get("job_ids"):
-            evidence_str += f"jobs: {', '.join(evidence['job_ids'][:3])} "
+        evidence_str = _evidence_text(event.get("evidence", {}))
 
         lines.append(
             f"| {markdown_escape(event['id'])} | {markdown_escape(event['date'])} | "
@@ -782,6 +810,19 @@ def export_jsonld(timeline: dict) -> str:
                 {"@type": "PropertyValue", "name": k, "value": v}
                 for k, v in event["metrics"].items() if v is not None
             ]
+        evidence = event.get("evidence") or {}
+        if evidence:
+            evidence_obj: dict[str, object] = {"@type": "CreativeWork", "name": f"Evidence for {event['id']}"}
+            identifiers = []
+            if evidence.get("git_commit"):
+                identifiers.append(str(evidence["git_commit"]))
+            identifiers.extend(str(x) for x in (evidence.get("job_ids") or []))
+            if identifiers:
+                evidence_obj["identifier"] = identifiers
+            links = [str(x) for x in (evidence.get("data_links") or []) + (evidence.get("code_links") or [])]
+            if links:
+                evidence_obj["sameAs"] = links
+            event_obj["subjectOf"] = evidence_obj
         context["hasPart"].append(event_obj)
 
     return json.dumps(context, indent=2, ensure_ascii=False)
@@ -897,6 +938,7 @@ def export_html(timeline: dict) -> str:
         .event-date { color: #8892a8; font-size: 0.9em; }
         .event-desc { color: #e0e4ee; margin: 8px 0; }
         .event-metrics { color: #facc15; font-family: monospace; font-size: 0.85em; }
+        .event-evidence { color: #9be7c4; font-family: monospace; font-size: 0.8em; margin-top: 6px; }
         .event-tags { margin-top: 8px; }
         .tag { display: inline-block; background: rgba(111,195,223,0.12); color: #6fc3df; padding: 2px 8px; border-radius: 12px; font-size: 0.75em; margin-right: 4px; }
     </style>
@@ -918,12 +960,17 @@ def export_html(timeline: dict) -> str:
                                    for t in event["tags"])
                          + '</div>')
 
+        evidence_txt = _evidence_text(event.get("evidence", {}))
+        evidence_html = (f'<div class="event-evidence">{html.escape(evidence_txt)}</div>'
+                         if evidence_txt else "")
+
         out += f"""
         <div class="event">
             <div class="event-id">{html.escape(str(event['id']))}</div>
             <div class="event-date">{html.escape(str(event['date']))}</div>
             <div class="event-desc">{html.escape(str(event['description']))}</div>
             {metrics_html}
+            {evidence_html}
             {tags_html}
         </div>"""
 

@@ -61,7 +61,7 @@ A timeline is a **single JSON document** — human readable, diff-friendly, git-
 | `background` | Academic background / credentials |
 | `ai_role` | Role of AI: `cognitive_prosthesis`, `co_pilot`, `autonomous_agent` |
 
-### `events` (required, at least 1)
+### `events` (optional, may be empty)
 
 Each event has:
 
