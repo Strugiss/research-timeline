@@ -92,7 +92,10 @@ generated exports in `example/`.
 
 ## Documentation
 
-Full documentation: **https://strugiss.github.io/research-timeline/** — install, commands, file format, exports, FAQ.
+Full documentation: **https://strugiss.github.io/research-timeline/** — install, commands, file format, exports, comparison and impact.
+
+- [Comparison and standards](https://strugiss.github.io/research-timeline/comparison/)
+- [Impact and growth](https://strugiss.github.io/research-timeline/impact/)
 
 ## AI Usage Disclosure
 
