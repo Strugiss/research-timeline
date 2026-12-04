@@ -1,0 +1,379 @@
+{
+  "@context": "https://w3id.org/ro/crate/1.3/context",
+  "@graph": [
+    {
+      "@id": "ro-crate-metadata.json",
+      "@type": "CreativeWork",
+      "conformsTo": {
+        "@id": "https://w3id.org/ro/crate/1.3"
+      },
+      "about": {
+        "@id": "./"
+      }
+    },
+    {
+      "@id": "./",
+      "@type": "Dataset",
+      "name": "PASM DTC Discovery",
+      "description": "Observation of Classical Prethermal DTC on IBM Heron",
+      "datePublished": "2026-06-06",
+      "license": {
+        "@id": "https://opensource.org/licenses/MIT"
+      },
+      "author": {
+        "@id": "#author"
+      },
+      "hasPart": [
+        {
+          "@id": "#event-T0"
+        },
+        {
+          "@id": "#event-T1"
+        },
+        {
+          "@id": "#event-T2"
+        },
+        {
+          "@id": "#event-pivot"
+        },
+        {
+          "@id": "#event-control"
+        },
+        {
+          "@id": "#event-milestone"
+        },
+        {
+          "@id": "#event-submission"
+        },
+        {
+          "@id": "#event-T3"
+        },
+        {
+          "@id": "#event-T4"
+        }
+      ]
+    },
+    {
+      "@id": "#author",
+      "@type": "Person",
+      "name": "N47Lab",
+      "affiliation": {
+        "@id": "#affiliation"
+      }
+    },
+    {
+      "@id": "#affiliation",
+      "@type": "Organization",
+      "name": "independent"
+    },
+    {
+      "@id": "#event-T0",
+      "@type": "Event",
+      "name": "First AI interaction: setup, theory, protocol design",
+      "startDate": "2026-06-06",
+      "description": "First AI interaction: setup, theory, protocol design",
+      "keywords": [
+        "setup",
+        "theory",
+        "protocol_design"
+      ]
+    },
+    {
+      "@id": "#evidence-T1",
+      "@type": "CreativeWork",
+      "name": "Evidence for T1",
+      "identifier": [
+        "c3ddc4a",
+        "marrakesh-pasm-1"
+      ]
+    },
+    {
+      "@id": "#event-T1",
+      "@type": "Event",
+      "name": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
+      "startDate": "2026-07-31",
+      "description": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
+      "keywords": [
+        "commit",
+        "qpu",
+        "baseline"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "z_score_combined",
+          "value": 50.0
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "experiments",
+          "value": 14
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "backend",
+          "value": "ibm_marrakesh"
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-T1"
+      }
+    },
+    {
+      "@id": "#evidence-T2",
+      "@type": "CreativeWork",
+      "name": "Evidence for T2",
+      "identifier": [
+        "marrakesh-replica-10x"
+      ]
+    },
+    {
+      "@id": "#event-T2",
+      "@type": "Event",
+      "name": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
+      "startDate": "2026-08-04",
+      "description": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
+      "keywords": [
+        "replica",
+        "mutual_information"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "z_score_combined",
+          "value": 39.6
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "mi_shared",
+          "value": 0.063
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "mi_shared_error",
+          "value": 0.005
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-T2"
+      }
+    },
+    {
+      "@id": "#evidence-pivot",
+      "@type": "CreativeWork",
+      "name": "Evidence for pivot"
+    },
+    {
+      "@id": "#event-pivot",
+      "@type": "Event",
+      "name": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
+      "startDate": "2026-08-04",
+      "description": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
+      "keywords": [
+        "phi_scan",
+        "phase"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "mi_peak",
+          "value": 0.047
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "mi_peak_error",
+          "value": 0.004
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-pivot"
+      }
+    },
+    {
+      "@id": "#evidence-control",
+      "@type": "CreativeWork",
+      "name": "Evidence for control",
+      "identifier": [
+        "kingston-witness-1",
+        "marrakesh-witness-2"
+      ]
+    },
+    {
+      "@id": "#event-control",
+      "@type": "Event",
+      "name": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
+      "startDate": "2026-08-05",
+      "description": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
+      "keywords": [
+        "witness",
+        "control",
+        "decoherence"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "mi_witness",
+          "value": 0.00013
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "mi_qst_discord",
+          "value": 0.728
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-control"
+      }
+    },
+    {
+      "@id": "#evidence-milestone",
+      "@type": "CreativeWork",
+      "name": "Evidence for milestone",
+      "identifier": [
+        "pasm-experiments-latest"
+      ]
+    },
+    {
+      "@id": "#event-milestone",
+      "@type": "Event",
+      "name": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
+      "startDate": "2026-08-06",
+      "description": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
+      "keywords": [
+        "scaling",
+        "distance",
+        "summary"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "mi_3q",
+          "value": 0.159
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "z_distance",
+          "value": 34.0
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-milestone"
+      }
+    },
+    {
+      "@id": "#evidence-submission",
+      "@type": "CreativeWork",
+      "name": "Evidence for submission",
+      "sameAs": [
+        "https://github.com/Strugiss/research-timeline"
+      ]
+    },
+    {
+      "@id": "#event-submission",
+      "@type": "Event",
+      "name": "Submitted to JOSS (paper.md + this timeline as research provenance)",
+      "startDate": "2026-08-07",
+      "description": "Submitted to JOSS (paper.md + this timeline as research provenance)",
+      "keywords": [
+        "joss",
+        "publication"
+      ],
+      "subjectOf": {
+        "@id": "#evidence-submission"
+      }
+    },
+    {
+      "@id": "#evidence-T3",
+      "@type": "CreativeWork",
+      "name": "Evidence for T3",
+      "sameAs": [
+        "https://github.com/Strugiss/pasm-experiments",
+        "https://doi.org/10.5281/zenodo.21830151",
+        "https://doi.org/10.5281/zenodo.21855879"
+      ]
+    },
+    {
+      "@id": "#event-T3",
+      "@type": "Event",
+      "name": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
+      "startDate": "2026-08-09",
+      "description": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
+      "keywords": [
+        "aps",
+        "prl",
+        "submission"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "n_experiments",
+          "value": 14
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "z_combined",
+          "value": 50.0
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "n_figures",
+          "value": 2
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "manuscript_pages",
+          "value": 3
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "supplemental_pages",
+          "value": 2
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-T3"
+      }
+    },
+    {
+      "@id": "#evidence-T4",
+      "@type": "CreativeWork",
+      "name": "Evidence for T4",
+      "sameAs": [
+        "https://doi.org/10.5281/zenodo.21855315",
+        "https://github.com/Strugiss/research-timeline"
+      ]
+    },
+    {
+      "@id": "#event-T4",
+      "@type": "Event",
+      "name": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
+      "startDate": "2026-08-10",
+      "description": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
+      "keywords": [
+        "pyopensci",
+        "software_review",
+        "research-timeline"
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "version",
+          "value": "0.2.3"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "code_lines",
+          "value": 465
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "test_count",
+          "value": 14
+        }
+      ],
+      "subjectOf": {
+        "@id": "#evidence-T4"
+      }
+    }
+  ]
+}

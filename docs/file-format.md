@@ -78,18 +78,20 @@ Each event has:
 
 ## Validation
 
-The full contract is defined in `schema/timeline.schema.json` (JSON Schema draft-07).
+The JSON Schema is in `schema/timeline.schema.json` (draft-07). `validate` also
+checks what draft-07 cannot express: duplicate IDs, `end_date >= date`, URI
+validity for ORCID and data/code links, and finite, non-negative metric values.
 
-Validate any timeline against the schema at the CLI:
+Validate any timeline at the CLI:
 
 ```bash
 research-timeline validate --file timeline.json
 ```
 
-or in CI:
+or in CI (after installing the package):
 
 ```bash
-python -c "import json,jsonschema; json.load(open('timeline.json',encoding='utf-8'))"
+research-timeline validate --file timeline.json
 ```
 
 The CLI also rejects invalid or duplicate event IDs at input time.

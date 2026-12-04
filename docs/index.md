@@ -10,7 +10,7 @@ Track, validate, and export research timelines — from first AI interaction to 
 - **Metrics** — attach any quantitative result (z-scores, shots, backend, MI, …) to an event
 - **Evidence** — git commits, IBM Quantum job IDs, data links, code links
 - **AI-role disclosure** — each timeline declares how AI was used (`cognitive_prosthesis`, `co_pilot`, `autonomous_agent`)
-- **Exports** — LaTeX table (papers/reports), Markdown, standalone HTML, schema.org JSON-LD, W3C PROV-O (JSON-LD), CSV, Gantt (TikZ)
+- **Exports** — LaTeX table (papers/reports), Markdown, standalone HTML, schema.org JSON-LD, W3C PROV-O (JSON-LD), RO-Crate 1.3 metadata, CSV, Gantt (TikZ)
 - **Validate** — structural checks with CI-friendly exit codes
 - **Simple JSON storage** — human readable, diff-friendly, git-native, zero lock-in
 

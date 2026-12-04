@@ -3,6 +3,37 @@
 All notable changes to research-timeline are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) conventions.
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- `export --format ro-crate` — RO-Crate 1.3 metadata
+  (`ro-crate-metadata.json`) with a root `Dataset`, one `Event` per timeline
+  event, author/ORCID and `hasPart` references.
+- URI validation for ORCID and data/code links (draft-07 `format: uri` is not
+  enforced by the default jsonschema checker).
+- CSV formula-injection guard (`=`, `+`, `-`, `@`, tab, CR).
+
+### Fixed
+- `stats --json` on an empty timeline now prints JSON instead of human text.
+- `list --metrics` now actually toggles the metrics column.
+- Non-finite metrics (`NaN`, `inf`) and negative shot counts are rejected;
+  timelines are written with `allow_nan=False`.
+- `export`, `list`, `stats` and `validate` report malformed JSON, non-object
+  roots and invalid timelines with a clean `[ERROR]`, not a traceback.
+- LaTeX and Markdown exports no longer truncate descriptions; the Gantt label
+  is capped at 60 characters with an explicit ellipsis.
+- schema.org export uses `Dataset` (a `CreativeWork`) instead of
+  `ResearchProject`, `sameAs` for ORCID, and `PropertyValue` identifiers for
+  metrics.
+- PROV-O uses `xsd:dateTime`, `prov:used` for evidence and
+  `prov:wasInformedBy` between consecutive events.
+- Removed dead helpers (`DEFAULT_TIMELINE_FILE`, `load_timeline`,
+  `save_timeline`, `print_ok`, `print_error`); the `log` default date is now
+  evaluated at invocation time.
+
+### Documentation
+- LaTeX export requires `booktabs`; documented in `docs/usage.md`.
+
 ## [0.3.2] - 2026-12-04
 
 ### Fixed

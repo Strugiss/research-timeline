@@ -31,8 +31,9 @@ The repository also ships the generated exports of this timeline in `example/`:
 - `timeline_output.csv` — CSV table
 - `timeline_output_gantt.tex` — TikZ Gantt chart
 - `timeline_output_prov.jsonld` — W3C PROV-O provenance
+- `ro-crate-metadata.json` — RO-Crate 1.3 metadata (root `Dataset`, nine `Event` parts)
 
-All files are generated from the 9-event `example/timeline.json` with v0.3.2.
+All files are generated from the 9-event `example/timeline.json` with v0.4.0.
 
 ## Minimal walkthrough
 

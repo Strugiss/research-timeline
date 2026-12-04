@@ -9,11 +9,13 @@ JSON-LD, W3C PROV-O (JSON-LD), CSV, and TikZ Gantt.
 import builtins
 import html
 import json
+import math
 import os
 import re
 from datetime import date
 from pathlib import Path
 from typing import List, Optional
+from urllib.parse import urlparse
 
 import typer
 
@@ -25,9 +27,6 @@ app = typer.Typer(
     add_completion=False,
     no_args_is_help=True,
 )
-
-# Default timeline file
-DEFAULT_TIMELINE_FILE = Path(".research-timeline.json")
 
 _SCHEMA_CANDIDATES = (
     Path(__file__).resolve().parent / "timeline.schema.json",                 # packaged copy
@@ -127,6 +126,22 @@ def validate_timeline(timeline: dict) -> List[str]:
         problems.append(f"{where}: {err.message}")
 
     # Controlli non esprimibili in JSON Schema draft-07.
+    def _check_uri(value: object, where: str) -> None:
+        if value is None:
+            return
+        if not isinstance(value, str) or not value:
+            problems.append(f"{where}: invalid URI")
+            return
+        parsed = urlparse(value)
+        if parsed.scheme not in ("http", "https", "urn") or (
+            parsed.scheme in ("http", "https") and not parsed.netloc
+        ):
+            problems.append(f"{where}: invalid URI '{value}'")
+
+    author = timeline.get("author")
+    if isinstance(author, dict):
+        _check_uri(author.get("orcid"), "author/orcid")
+
     events = timeline.get("events", [])
     if isinstance(events, builtins.list):
         seen: dict[str, int] = {}
@@ -160,30 +175,56 @@ def validate_timeline(timeline: dict) -> List[str]:
                     if start_d is not None and end_d < start_d:
                         problems.append(
                             f"events/{idx}/end_date: '{end}' is before date '{start}'")
+
+            metrics = event.get("metrics")
+            if isinstance(metrics, dict):
+                for key, value in metrics.items():
+                    if isinstance(value, float) and not math.isfinite(value):
+                        problems.append(
+                            f"events/{idx}/metrics/{key}: non-finite number")
+                    if key in ("shots", "n_shots", "shots_per_circuit") and isinstance(
+                        value, (int, float)
+                    ) and value < 0:
+                        problems.append(
+                            f"events/{idx}/metrics/{key}: must be >= 0")
+
+            evidence = event.get("evidence")
+            if isinstance(evidence, dict):
+                for key in ("data_links", "code_links"):
+                    links = evidence.get(key)
+                    if isinstance(links, builtins.list):
+                        for j, link in enumerate(links):
+                            _check_uri(link, f"events/{idx}/evidence/{key}/{j}")
     return problems
 
 
-def load_timeline(path: Path) -> Optional[dict]:
-    """Load timeline from JSON file."""
-    if not path.exists():
-        return None
-    with open(path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+def _load_json_object_or_exit(path: Path) -> dict:
+    """Load a JSON object from disk, exiting with a clean error on failure."""
+    if not Path(path).exists():
+        print(f"[ERROR] Timeline file not found: {path}")
+        raise typer.Exit(1)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            timeline = json.load(f)
+    except json.JSONDecodeError as exc:
+        print(f"[ERROR] Invalid JSON: {exc}")
+        raise typer.Exit(1)
+    if not isinstance(timeline, dict):
+        print("[ERROR] Timeline root must be a JSON object")
+        raise typer.Exit(1)
+    return timeline
 
 
-def save_timeline(path: Path, data: dict) -> None:
-    """Save timeline to JSON file."""
-    with open(path, 'w', encoding='utf-8') as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
-
-def print_ok(msg: str) -> None:
-    """Print success message."""
-    print(f"[OK] {msg}")
-
-
-def print_error(msg: str) -> None:
-    print(f"[ERROR] {msg}")
+def _load_timeline_or_exit(path: Path) -> dict:
+    """Load and validate a timeline, exiting with a clean error on failure."""
+    timeline = _load_json_object_or_exit(path)
+    problems = validate_timeline(timeline)
+    if problems:
+        print("[ERROR] Timeline is not valid:")
+        for problem in problems:
+            print(f"  [ERROR] {problem}")
+        raise typer.Exit(1)
+    return timeline
 
 
 @app.command()
@@ -237,12 +278,12 @@ def init(
 def log(
     event_id: str = typer.Argument(..., help="Event ID (T0, T1, T2, Tn, pivot, control, etc.)"),
     event_type: str = typer.Option(..., "--type", help="Event type (T0, T1, T2, Tn, pivot, control, submission, publication, milestone)"),
-    event_date: str = typer.Option(str(date.today()), "--date", help="Event date (YYYY-MM-DD)"),
+    event_date: Optional[str] = typer.Option(None, "--date", help="Event date (YYYY-MM-DD; default: today)"),
     end_date: Optional[str] = typer.Option(None, "--end-date", help="Optional end date for a range (YYYY-MM-DD)"),
     description: str = typer.Option(..., "--desc", help="Event description"),
     tags: Optional[str] = typer.Option(None, "--tags", help="Tags (comma-separated)"),
     z_score: Optional[float] = typer.Option(None, "--z-score", help="Z-score"),
-    shots: Optional[int] = typer.Option(None, "--shots", help="Number of shots"),
+    shots: Optional[int] = typer.Option(None, "--shots", min=0, help="Number of shots"),
     backend: Optional[str] = typer.Option(None, "--backend", help="Quantum backend"),
     job_ids: Optional[List[str]] = typer.Option(None, "--job-ids", help="Job IDs (comma-separated)"),
     z_score_combined: Optional[float] = typer.Option(None, "--z-combined", help="Combined Z-score"),
@@ -262,11 +303,12 @@ def log(
         print(f"[ERROR] Timeline file not found: {timeline_file}. Run 'init' first.")
         raise typer.Exit(1)
 
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
+    timeline = _load_timeline_or_exit(timeline_file)
 
     # Validate event ID
     event_id = event_id.strip()
+    if event_date is None:
+        event_date = str(date.today())
     if not VALID_EVENT_ID.match(event_id):
         print("[ERROR] Event ID must match T0, T1, T2, Tn, pivot, control, submission, publication, milestone")
         raise typer.Exit(1)
@@ -325,7 +367,7 @@ def log(
         raise typer.Exit(1)
 
     with open(timeline_file, 'w', encoding='utf-8') as f:
-        json.dump(timeline, f, indent=2, ensure_ascii=False)
+        json.dump(timeline, f, indent=2, ensure_ascii=False, allow_nan=False)
 
     print(f"[OK] Logged event {event_id}: {description}")
 
@@ -347,12 +389,7 @@ def edit(
     if description is None and event_date is None and end_date is None and tags is None:
         print("[ERROR] Nothing to update (pass at least one field)")
         raise typer.Exit(1)
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
-
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
+    timeline = _load_json_object_or_exit(timeline_file)
 
     matches = [e for e in timeline.get("events", [])
                if e.get("id") == event_id.strip()]
@@ -382,7 +419,7 @@ def edit(
         raise typer.Exit(1)
 
     with open(timeline_file, 'w', encoding='utf-8') as f:
-        json.dump(timeline, f, indent=2, ensure_ascii=False)
+        json.dump(timeline, f, indent=2, ensure_ascii=False, allow_nan=False)
     print(f"[OK] Event {event_id} updated")
 
 
@@ -393,12 +430,7 @@ def remove(
     timeline_file: Path = typer.Option(Path(".research-timeline.json"), "--file", "-f", help="Timeline file"),
 ):
     """Remove an event from the timeline (asks for confirmation)."""
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
-
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
+    timeline = _load_json_object_or_exit(timeline_file)
 
     events = timeline.get("events", [])
     matches = [e for e in events if e.get("id") == event_id.strip()]
@@ -431,7 +463,7 @@ def remove(
         raise typer.Exit(1)
 
     with open(timeline_file, 'w', encoding='utf-8') as f:
-        json.dump(timeline, f, indent=2, ensure_ascii=False)
+        json.dump(timeline, f, indent=2, ensure_ascii=False, allow_nan=False)
     print(f"[OK] Event {event_id} removed")
 
 
@@ -446,12 +478,7 @@ def list(
     json_out: bool = typer.Option(False, "--json", help="Output the filtered events as JSON"),
 ):
     """List events, with optional filters by type, tag, or date window."""
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
-
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
+    timeline = _load_timeline_or_exit(timeline_file)
 
     events = timeline.get("events", [])
 
@@ -471,9 +498,10 @@ def list(
     # Print as simple text table to avoid Unicode issues on Windows
     print("Research Timeline")
     print("=" * 80)
-    header = f"{'ID':<4} | {'Type':<6} | {'Date':<12} | {'Description':<40} | {'Tags':<20} | {'Metrics':<30}"
+    base_header = f"{'ID':<4} | {'Type':<6} | {'Date':<12} | {'Description':<50} | {'Tags':<20}"
+    header = base_header + (f" | {'Metrics':<30}" if show_metrics else "")
     print(header)
-    print("-" * 120)
+    print("-" * (140 if show_metrics else 105))
 
     for event in events:
         metrics_str = ""
@@ -481,30 +509,30 @@ def list(
             # Replace sigma character for Windows compatibility
             metrics_str = ", ".join(f"{k}={v}".replace('\u03c3', 'sigma') for k, v in event.get("metrics", {}).items() if v is not None)
 
-        desc = event["description"][:50]
+        desc = event["description"]
+        if len(desc) > 50:
+            desc = desc[:49] + "\u2026"
         tags_str = ", ".join(event.get("tags", []))
-        print(f"{event['id']:<4} | {event['type']:<6} | {event['date']:<12} | {desc:<50} | {tags_str:<20} | {metrics_str}")
+        row = f"{event['id']:<4} | {event['type']:<6} | {event['date']:<12} | {desc:<50} | {tags_str:<20}"
+        if show_metrics:
+            row += f" | {metrics_str}"
+        print(row)
 
 
 @app.command()
 def export(
     format: str = typer.Option(
         "latex", "--format",
-        help="Export format: latex, markdown, jsonld, html, csv, gantt, prov"),
+        help="Export format: latex, markdown, jsonld, html, csv, gantt, prov, ro-crate"),
     timeline_file: Path = typer.Option(Path(".research-timeline.json"), "--file", help="Timeline file"),
     output: Optional[Path] = typer.Option(None, "--output", "-o", help="Output file"),
 ):
-    """Export the timeline to LaTeX, Markdown, HTML, JSON-LD, PROV-O, CSV, or Gantt (TikZ)."""
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
+    """Export the timeline to LaTeX, Markdown, HTML, JSON-LD, PROV-O, RO-Crate, CSV, or Gantt (TikZ)."""
+    timeline = _load_timeline_or_exit(timeline_file)
 
     if output is not None and _same_file(output, timeline_file):
         print("[ERROR] Refusing to overwrite the input timeline with an export")
         raise typer.Exit(1)
-
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
 
     if format == "latex":
         output_content = export_latex(timeline)
@@ -520,6 +548,8 @@ def export(
         output_content = export_gantt(timeline)
     elif format == "prov":
         output_content = export_prov(timeline)
+    elif format in ("ro-crate", "rocrate"):
+        output_content = export_ro_crate(timeline)
     else:
         print(f"[ERROR] Unknown format: {format}")
         raise typer.Exit(1)
@@ -530,6 +560,18 @@ def export(
         print(f"[OK] Exported to {output}")
     else:
         print(output_content)
+
+
+def _csv_safe(value: object) -> str:
+    """Neutralise spreadsheet formula injection in a CSV cell.
+
+    Excel/LibreOffice treat a leading ``=``, ``+``, ``-``, ``@``, tab or CR as
+    the start of a formula. Prefixing with an apostrophe keeps the text inert.
+    """
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
 
 
 def export_csv(timeline: dict) -> str:
@@ -558,8 +600,13 @@ def export_csv(timeline: dict) -> str:
             else:
                 ev_parts.append(f"{k}: {v}")
         w.writerow([
-            event["id"], event["type"], event["date"], event["description"],
-            ";".join(event.get("tags", [])), metrics_str, " | ".join(ev_parts),
+            _csv_safe(event["id"]),
+            _csv_safe(event["type"]),
+            _csv_safe(event["date"]),
+            _csv_safe(event["description"]),
+            _csv_safe(";".join(event.get("tags", []))),
+            _csv_safe(metrics_str),
+            _csv_safe(" | ".join(ev_parts)),
         ])
     return buf.getvalue()
 
@@ -613,7 +660,8 @@ def export_gantt(timeline: dict) -> str:
         y = axis_h - (i + 1) * row_h
         x0 = days(start, d0) / total
         w = max(days(d0, d1) / total, 0.02)
-        desc = latex_escape(str(e["description"])[:40])
+        raw_desc = str(e["description"])
+        desc = latex_escape(raw_desc if len(raw_desc) <= 60 else raw_desc[:57] + "...")
         # label on the left
         lines.append(f"  \\node[anchor=east,align=right] at (0,{y:.2f}) "
                      f"{{{latex_escape(e['id'])} \\textsc{{{latex_escape(e['type'])}}}}};")
@@ -635,15 +683,18 @@ def stats(
     json_out: bool = typer.Option(False, "--json", help="Output statistics as JSON"),
 ):
     """Print summary statistics: event count, date window, per-type and per-tag counts."""
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
-
-    with open(timeline_file, 'r', encoding='utf-8') as f:
-        timeline = json.load(f)
+    timeline = _load_timeline_or_exit(timeline_file)
 
     events = timeline.get("events", [])
     if not events:
+        if json_out:
+            print(json.dumps({
+                "events": 0,
+                "date_window": {"start": "", "end": "", "days": 0},
+                "by_type": {},
+                "by_tag": {},
+            }, indent=2, ensure_ascii=False))
+            return
         print("No events recorded.")
         raise typer.Exit(0)
 
@@ -722,7 +773,7 @@ def export_latex(timeline: dict) -> str:
 
         lines.append(
             f"{latex_escape(event['id'])} & {latex_escape(event['date'])} & "
-            f"{latex_escape(str(event['description'])[:50])} & "
+            f"{latex_escape(str(event['description']))} & "
             f"{latex_escape(metrics_str)} & {latex_escape(evidence_str)} \\\\"
         )
 
@@ -762,14 +813,19 @@ def export_markdown(timeline: dict) -> str:
 
         lines.append(
             f"| {markdown_escape(event['id'])} | {markdown_escape(event['date'])} | "
-            f"{markdown_escape(event['description'][:60])} | {markdown_escape(metrics_str)} | "
+            f"{markdown_escape(event['description'])} | {markdown_escape(metrics_str)} | "
             f"{markdown_escape(evidence_str)} |")
 
     return "\n".join(lines)
 
 
 def export_jsonld(timeline: dict) -> str:
-    """Export the timeline as schema.org JSON-LD (``ResearchProject`` + ``Event``).
+    """Export the timeline as schema.org JSON-LD (``Dataset`` + ``Event``).
+
+    ``Dataset`` is a ``CreativeWork``: ``author``, ``dateCreated``,
+    ``dateModified`` and ``hasPart`` are valid there. Each event is an
+    ``Event``; the ORCID is expressed with ``sameAs`` (``orcid`` is not a
+    schema.org property) and metrics with ``PropertyValue`` identifiers.
 
     Args:
         timeline: Parsed timeline document.
@@ -777,17 +833,26 @@ def export_jsonld(timeline: dict) -> str:
     Returns:
         The JSON-LD document as a string.
     """
+    project = timeline.get("project", {})
+    author = timeline.get("author", {})
+    author_obj: dict[str, object] = {
+        "@type": "Person",
+        "name": author.get("name", ""),
+    }
+    if author.get("affiliation"):
+        author_obj["affiliation"] = {
+            "@type": "Organization",
+            "name": author["affiliation"],
+        }
+    if author.get("orcid"):
+        author_obj["sameAs"] = author["orcid"]
+
     context = {
         "@context": "https://schema.org",
-        "@type": "ResearchProject",
-        "name": timeline.get("project", {}).get("name", ""),
-        "description": timeline.get("project", {}).get("description", ""),
-        "author": {
-            "@type": "Person",
-            "name": timeline.get("author", {}).get("name", ""),
-            "affiliation": timeline.get("author", {}).get("affiliation", ""),
-            "orcid": timeline.get("author", {}).get("orcid", "")
-        },
+        "@type": "Dataset",
+        "name": project.get("name", ""),
+        "description": project.get("description", ""),
+        "author": author_obj,
         "dateCreated": timeline.get("created_at"),
         "dateModified": timeline.get("updated_at"),
         "hasPart": []
@@ -806,19 +871,21 @@ def export_jsonld(timeline: dict) -> str:
         if event.get("tags"):
             event_obj["keywords"] = event["tags"]
         if event.get("metrics"):
-            event_obj["additionalProperty"] = [
+            metric_ids: List[object] = [event["id"]]
+            metric_ids.extend(
                 {"@type": "PropertyValue", "name": k, "value": v}
                 for k, v in event["metrics"].items() if v is not None
-            ]
+            )
+            event_obj["identifier"] = metric_ids
         evidence = event.get("evidence") or {}
         if evidence:
             evidence_obj: dict[str, object] = {"@type": "CreativeWork", "name": f"Evidence for {event['id']}"}
-            identifiers = []
+            evidence_ids: List[str] = []
             if evidence.get("git_commit"):
-                identifiers.append(str(evidence["git_commit"]))
-            identifiers.extend(str(x) for x in (evidence.get("job_ids") or []))
-            if identifiers:
-                evidence_obj["identifier"] = identifiers
+                evidence_ids.append(str(evidence["git_commit"]))
+            evidence_ids.extend(str(x) for x in (evidence.get("job_ids") or []))
+            if evidence_ids:
+                evidence_obj["identifier"] = evidence_ids
             links = [str(x) for x in (evidence.get("data_links") or []) + (evidence.get("code_links") or [])]
             if links:
                 evidence_obj["sameAs"] = links
@@ -832,9 +899,11 @@ def export_prov(timeline: dict) -> str:
     """Export the timeline as a W3C PROV-O provenance graph (JSON-LD).
 
     Mapping: project → ``prov:Bundle``; author → ``prov:Person``; declared AI
-    role → ``prov:SoftwareAgent``; events → ``prov:Activity`` (ISO start/end
-    times) associated with both agents; evidence items → ``prov:Entity``
-    generated by their event. Custom ``rt:`` terms carry metrics, tags, type.
+    role → ``prov:SoftwareAgent``; events → ``prov:Activity`` (``xsd:dateTime``
+    start/end) associated with both agents and linked in sequence with
+    ``prov:wasInformedBy``; evidence items → ``prov:Entity`` generated by their
+    event and listed in ``prov:used``. Custom ``rt:`` terms carry metrics, tags,
+    type.
 
     Args:
         timeline: Parsed timeline document.
@@ -858,16 +927,19 @@ def export_prov(timeline: dict) -> str:
     if author.get("orcid"):
         author_entry["rt:orcid"] = author["orcid"]
 
-    graph = [
-        {
-            "@id": base,
-            "@type": "prov:Bundle",
-            "prov:label": name,
-            "rt:description": project.get("description", ""),
-            "rt:domain": project.get("domain", ""),
-        },
-        author_entry,
-    ]
+    bundle: dict[str, object] = {
+        "@id": base,
+        "@type": "prov:Bundle",
+        "prov:label": name,
+        "rt:description": project.get("description", ""),
+        "rt:domain": project.get("domain", ""),
+    }
+    if timeline.get("updated_at"):
+        bundle["prov:generatedAtTime"] = {
+            "@value": f"{timeline['updated_at']}T00:00:00",
+            "@type": "xsd:dateTime",
+        }
+    graph = [bundle, author_entry]
     if ai_role:
         graph.append({
             "@id": f"{base}:agent:ai",
@@ -879,31 +951,48 @@ def export_prov(timeline: dict) -> str:
     if ai_role:
         agents.append(f"{base}:agent:ai")
 
+    previous_event_id = None
     for event in timeline.get("events", []):
         eid = f"{base}:event:{event.get('id', '?')}"
         activity = {
             "@id": eid,
             "@type": "prov:Activity",
             "prov:label": event.get("description", ""),
-            "prov:startedAtTime": {"@value": event.get("date", ""), "@type": "xsd:date"},
+            "prov:startedAtTime": {
+                "@value": f"{event.get('date', '')}T00:00:00",
+                "@type": "xsd:dateTime",
+            },
             "prov:wasAssociatedWith": agents,
         }
         if event.get("end_date"):
-            activity["prov:endedAtTime"] = {"@value": event["end_date"], "@type": "xsd:date"}
+            activity["prov:endedAtTime"] = {
+                "@value": f"{event['end_date']}T00:00:00",
+                "@type": "xsd:dateTime",
+            }
+        if previous_event_id:
+            activity["prov:wasInformedBy"] = previous_event_id
         for key in ("type", "tags", "metrics"):
             if event.get(key):
                 activity[f"rt:{key}"] = event[key]
         graph.append(activity)
+
+        used = []
         evidence = event.get("evidence") or {}
         for kind, value in evidence.items():
             if value:
+                entity_id = f"{eid}:evidence:{kind}"
                 graph.append({
-                    "@id": f"{eid}:evidence:{kind}",
+                    "@id": entity_id,
                     "@type": "prov:Entity",
                     "rt:kind": kind,
                     "rt:value": value,
                     "prov:wasGeneratedBy": eid,
                 })
+                used.append(entity_id)
+        if used:
+            activity["prov:used"] = used
+
+        previous_event_id = eid
 
     doc = {
         "@context": {
@@ -911,6 +1000,109 @@ def export_prov(timeline: dict) -> str:
             "rt": "https://github.com/Strugiss/research-timeline#",
             "xsd": "http://www.w3.org/2001/XMLSchema#",
         },
+        "@graph": graph,
+    }
+    return json.dumps(doc, indent=2, ensure_ascii=False)
+
+
+def export_ro_crate(timeline: dict) -> str:
+    """Export the timeline as an RO-Crate 1.3 metadata document (JSON-LD).
+
+    The crate is a root ``Dataset`` with one ``Event`` per timeline event and a
+    ``Person`` author; ``conformsTo`` points to the RO-Crate 1.3 profile. The
+    output is meant to be written as ``ro-crate-metadata.json`` next to the
+    research data.
+
+    Args:
+        timeline: Parsed timeline document.
+
+    Returns:
+        The RO-Crate metadata document as a string.
+    """
+    project = timeline.get("project", {})
+    author = timeline.get("author", {})
+
+    author_obj: dict[str, object] = {
+        "@id": "#author",
+        "@type": "Person",
+        "name": author.get("name", ""),
+    }
+    if author.get("affiliation"):
+        author_obj["affiliation"] = {"@id": "#affiliation"}
+    if author.get("orcid"):
+        author_obj["sameAs"] = {"@id": author["orcid"]}
+
+    root: dict[str, object] = {
+        "@id": "./",
+        "@type": "Dataset",
+        "name": project.get("name", ""),
+        "description": project.get("description", ""),
+        "datePublished": timeline.get("created_at"),
+        "license": {"@id": "https://opensource.org/licenses/MIT"},
+        "author": {"@id": "#author"},
+        "hasPart": [],
+    }
+    has_part: List[dict[str, object]] = []
+    root["hasPart"] = has_part
+    graph: List[dict[str, object]] = [
+        {
+            "@id": "ro-crate-metadata.json",
+            "@type": "CreativeWork",
+            "conformsTo": {"@id": "https://w3id.org/ro/crate/1.3"},
+            "about": {"@id": "./"},
+        },
+        root,
+        author_obj,
+    ]
+    if author.get("affiliation"):
+        graph.append({
+            "@id": "#affiliation",
+            "@type": "Organization",
+            "name": author["affiliation"],
+        })
+
+    for event in timeline.get("events", []):
+        event_id = f"#event-{event['id']}"
+        event_obj: dict[str, object] = {
+            "@id": event_id,
+            "@type": "Event",
+            "name": event["description"],
+            "startDate": event["date"],
+            "description": event["description"],
+        }
+        if event.get("end_date"):
+            event_obj["endDate"] = event["end_date"]
+        if event.get("tags"):
+            event_obj["keywords"] = event["tags"]
+        if event.get("metrics"):
+            event_obj["additionalProperty"] = [
+                {"@type": "PropertyValue", "name": k, "value": v}
+                for k, v in event["metrics"].items() if v is not None
+            ]
+        evidence = event.get("evidence") or {}
+        if evidence:
+            evidence_id = f"#evidence-{event['id']}"
+            evidence_obj: dict[str, object] = {
+                "@id": evidence_id,
+                "@type": "CreativeWork",
+                "name": f"Evidence for {event['id']}",
+            }
+            identifiers = []
+            if evidence.get("git_commit"):
+                identifiers.append(str(evidence["git_commit"]))
+            identifiers.extend(str(x) for x in (evidence.get("job_ids") or []))
+            if identifiers:
+                evidence_obj["identifier"] = identifiers
+            links = [str(x) for x in (evidence.get("data_links") or []) + (evidence.get("code_links") or [])]
+            if links:
+                evidence_obj["sameAs"] = links
+            graph.append(evidence_obj)
+            event_obj["subjectOf"] = {"@id": evidence_id}
+        has_part.append({"@id": event_id})
+        graph.append(event_obj)
+
+    doc = {
+        "@context": "https://w3id.org/ro/crate/1.3/context",
         "@graph": graph,
     }
     return json.dumps(doc, indent=2, ensure_ascii=False)
@@ -985,23 +1177,7 @@ def validate(
     timeline_file: Path = typer.Option(Path(".research-timeline.json"), "--file", "-f", help="Timeline file"),
 ):
     """Validate the timeline against the shipped JSON Schema (draft-07)."""
-    if not Path(timeline_file).exists():
-        print(f"[ERROR] Timeline file not found: {timeline_file}")
-        raise typer.Exit(1)
-
-    try:
-        with open(timeline_file, 'r', encoding='utf-8') as f:
-            timeline = json.load(f)
-    except json.JSONDecodeError as exc:
-        print(f"[ERROR] Invalid JSON: {exc}")
-        raise typer.Exit(1)
-
-    problems = validate_timeline(timeline)
-    if problems:
-        print("[ERROR] Validation failed:")
-        for problem in problems:
-            print(f"  [ERROR] {problem}")
-        raise typer.Exit(1)
+    _load_timeline_or_exit(timeline_file)
     print("[OK] Timeline is valid!")
 
 

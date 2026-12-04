@@ -115,17 +115,18 @@ research-timeline export --format prov -o timeline_prov.jsonld --file timeline.j
 
 | Option | Description |
 |--------|-------------|
-| `--format` | `latex`, `markdown`, `html`, `jsonld`, `csv`, `gantt`, `prov` (default `latex`) |
+| `--format` | `latex`, `markdown`, `html`, `jsonld`, `csv`, `gantt`, `prov`, `ro-crate` (default `latex`) |
 | `--output`, `-o` | Output file (default: print to stdout); refuses to overwrite the input timeline |
 | `--file`, `-f` | Timeline file |
 
-- **LaTeX** — a `table` environment ready for manuscripts and reports
+- **LaTeX** — a `table` environment ready for manuscripts and reports; add `\usepackage{booktabs}` to the preamble
 - **Markdown** — a portable table for READMEs
-- **HTML** — a standalone widget (no build step)
-- **JSON-LD** — schema.org `ResearchProject` metadata for archives and repositories
+- **HTML** — a standalone page (no build step)
+- **JSON-LD** — schema.org `Dataset` metadata for archives and repositories
 - **CSV** — machine-readable, spreadsheet-friendly rows
 - **Gantt** — publication-ready LaTeX TikZ chart (supports `--end-date` ranges)
-- **PROV** — W3C PROV-O provenance graph (JSON-LD): project → `Bundle`, events → `Activity`, evidence → `Entity`, author → `Person`, AI role → `SoftwareAgent`
+- **PROV** — W3C PROV-O provenance graph (JSON-LD): project → `Bundle`, events → `Activity` (`xsd:dateTime`), evidence → `Entity` (`prov:used`), author → `Person`, AI role → `SoftwareAgent`
+- **RO-Crate** — RO-Crate 1.3 `ro-crate-metadata.json`: root `Dataset`, `Event` parts, author/ORCID
 
 ## `validate` — check a timeline against the schema
 

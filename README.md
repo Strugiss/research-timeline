@@ -21,7 +21,7 @@
 
 ## Terminal preview
 
-Real output (v0.3.2, Typer + rich):
+Real output (v0.4.0, Typer + rich):
 
 ```console
 $ research-timeline init -n "PASM DTC Discovery" -d "Classical prethermal DTC via PASM on IBM Quantum" -a "Alessandro Tulli" -o timeline.json
@@ -52,7 +52,7 @@ By tag:
 | **Typed events** | `T0`, `T1`…`Tn` (ordered research phases) plus `pivot`, `control`, `submission`, `publication`, `milestone` |
 | **Metrics & evidence** | Attach z-scores, shots, backends, IBM Quantum job IDs, git commits, data/code links to any event |
 | **AI-role disclosure** | Each timeline declares how AI was used: `cognitive_prosthesis`, `co_pilot`, `autonomous_agent` |
-| **Exports** | LaTeX table (papers/reports), Markdown, standalone HTML, schema.org JSON-LD, W3C PROV-O (JSON-LD), CSV, publication-ready Gantt (TikZ) |
+| **Exports** | LaTeX table (papers/reports), Markdown, standalone HTML, schema.org JSON-LD, W3C PROV-O (JSON-LD), RO-Crate 1.3 metadata, CSV, publication-ready Gantt (TikZ) |
 | **JSON Schema draft-07** | Machine-readable schema (`schema/timeline.schema.json`) with `validate` and CI-friendly exit codes |
 | **Filters & stats** | `--type`, `--tag`, `--since`, `--until`; duration window, per-type and per-tag counts |
 | **Date ranges** | `--end-date` turns a point event into a range (rendered as a bar in the Gantt) |
@@ -63,7 +63,7 @@ By tag:
 A Markdown log or a notebook is readable but not machine-checkable.
 `research-timeline` keeps the narrative and adds a typed, validated record:
 JSON Schema validation, deterministic exports (LaTeX, Markdown, HTML, JSON-LD,
-PROV-O, CSV, Gantt), and traceability from each claim to its evidence (commit,
+PROV-O, RO-Crate, CSV, Gantt), and traceability from each claim to its evidence (commit,
 QPU job ID, DOI). General timeline generators do not model research evidence
 or the declared AI role.
 

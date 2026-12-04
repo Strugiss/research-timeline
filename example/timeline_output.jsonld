@@ -1,13 +1,15 @@
 {
   "@context": "https://schema.org",
-  "@type": "ResearchProject",
+  "@type": "Dataset",
   "name": "PASM DTC Discovery",
   "description": "Observation of Classical Prethermal DTC on IBM Heron",
   "author": {
     "@type": "Person",
     "name": "N47Lab",
-    "affiliation": "independent",
-    "orcid": null
+    "affiliation": {
+      "@type": "Organization",
+      "name": "independent"
+    }
   },
   "dateCreated": "2026-06-06",
   "dateModified": "2026-08-10",
@@ -26,16 +28,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "T1",
-      "name": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
-      "startDate": "2026-07-31",
-      "description": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
-      "keywords": [
-        "commit",
-        "qpu",
-        "baseline"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "T1",
         {
           "@type": "PropertyValue",
           "name": "z_score_combined",
@@ -52,6 +46,14 @@
           "value": "ibm_marrakesh"
         }
       ],
+      "name": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
+      "startDate": "2026-07-31",
+      "description": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
+      "keywords": [
+        "commit",
+        "qpu",
+        "baseline"
+      ],
       "subjectOf": {
         "@type": "CreativeWork",
         "name": "Evidence for T1",
@@ -63,15 +65,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "T2",
-      "name": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
-      "startDate": "2026-08-04",
-      "description": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
-      "keywords": [
-        "replica",
-        "mutual_information"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "T2",
         {
           "@type": "PropertyValue",
           "name": "z_score_combined",
@@ -88,6 +83,13 @@
           "value": 0.005
         }
       ],
+      "name": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
+      "startDate": "2026-08-04",
+      "description": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
+      "keywords": [
+        "replica",
+        "mutual_information"
+      ],
       "subjectOf": {
         "@type": "CreativeWork",
         "name": "Evidence for T2",
@@ -98,15 +100,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "pivot",
-      "name": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
-      "startDate": "2026-08-04",
-      "description": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
-      "keywords": [
-        "phi_scan",
-        "phase"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "pivot",
         {
           "@type": "PropertyValue",
           "name": "mi_peak",
@@ -118,6 +113,13 @@
           "value": 0.004
         }
       ],
+      "name": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
+      "startDate": "2026-08-04",
+      "description": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
+      "keywords": [
+        "phi_scan",
+        "phase"
+      ],
       "subjectOf": {
         "@type": "CreativeWork",
         "name": "Evidence for pivot"
@@ -125,16 +127,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "control",
-      "name": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
-      "startDate": "2026-08-05",
-      "description": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
-      "keywords": [
-        "witness",
+      "identifier": [
         "control",
-        "decoherence"
-      ],
-      "additionalProperty": [
         {
           "@type": "PropertyValue",
           "name": "mi_witness",
@@ -145,6 +139,14 @@
           "name": "mi_qst_discord",
           "value": 0.728
         }
+      ],
+      "name": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
+      "startDate": "2026-08-05",
+      "description": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
+      "keywords": [
+        "witness",
+        "control",
+        "decoherence"
       ],
       "subjectOf": {
         "@type": "CreativeWork",
@@ -157,16 +159,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "milestone",
-      "name": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
-      "startDate": "2026-08-06",
-      "description": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
-      "keywords": [
-        "scaling",
-        "distance",
-        "summary"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "milestone",
         {
           "@type": "PropertyValue",
           "name": "mi_3q",
@@ -177,6 +171,14 @@
           "name": "z_distance",
           "value": 34.0
         }
+      ],
+      "name": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
+      "startDate": "2026-08-06",
+      "description": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
+      "keywords": [
+        "scaling",
+        "distance",
+        "summary"
       ],
       "subjectOf": {
         "@type": "CreativeWork",
@@ -206,16 +208,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "T3",
-      "name": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
-      "startDate": "2026-08-09",
-      "description": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
-      "keywords": [
-        "aps",
-        "prl",
-        "submission"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "T3",
         {
           "@type": "PropertyValue",
           "name": "n_experiments",
@@ -242,6 +236,14 @@
           "value": 2
         }
       ],
+      "name": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
+      "startDate": "2026-08-09",
+      "description": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
+      "keywords": [
+        "aps",
+        "prl",
+        "submission"
+      ],
       "subjectOf": {
         "@type": "CreativeWork",
         "name": "Evidence for T3",
@@ -254,16 +256,8 @@
     },
     {
       "@type": "Event",
-      "identifier": "T4",
-      "name": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
-      "startDate": "2026-08-10",
-      "description": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
-      "keywords": [
-        "pyopensci",
-        "software_review",
-        "research-timeline"
-      ],
-      "additionalProperty": [
+      "identifier": [
+        "T4",
         {
           "@type": "PropertyValue",
           "name": "version",
@@ -279,6 +273,14 @@
           "name": "test_count",
           "value": 14
         }
+      ],
+      "name": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
+      "startDate": "2026-08-10",
+      "description": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
+      "keywords": [
+        "pyopensci",
+        "software_review",
+        "research-timeline"
       ],
       "subjectOf": {
         "@type": "CreativeWork",

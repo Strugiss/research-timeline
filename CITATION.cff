@@ -8,13 +8,13 @@ abstract: >-
   publications) is recorded in a single versioned JSON file with typed events,
   quantitative metrics, and supporting evidence. The timeline validates against
   a JSON Schema (draft-07), diffs cleanly with git, passes CI, and exports to
-  LaTeX tables, Markdown, standalone HTML, schema.org JSON-LD, CSV, and a
-  publication-ready Gantt chart (TikZ).
+  LaTeX tables, Markdown, standalone HTML, schema.org JSON-LD, CSV, RO-Crate 1.3
+  metadata, and a publication-ready Gantt chart (TikZ).
 authors:
   - family-names: Tulli
     given-names: Alessandro
     orcid: "https://orcid.org/0009-0008-9201-6080"
-version: 0.3.2
+version: 0.4.0
 doi: 10.5281/zenodo.23247546
 date-released: "2026-12-04"
 license: MIT

@@ -118,9 +118,9 @@ def test_export_jsonld():
     r = runner.invoke(app, ["export", "--format", "jsonld", "--file", path])
     assert r.exit_code == 0
     assert '"@context": "https://schema.org"' in r.stdout
-    assert '"@type": "ResearchProject"' in r.stdout
+    assert '"@type": "Dataset"' in r.stdout
     assert '"@type": "Event"' in r.stdout
-    assert '"additionalProperty"' in r.stdout
+    assert '"@type": "PropertyValue"' in r.stdout
 
 
 def test_export_html_to_file():
