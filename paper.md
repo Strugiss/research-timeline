@@ -11,6 +11,11 @@ repository: "https://github.com/Strugiss/research-timeline"
 archive_doi: "10.5281/zenodo.21855315"
 ---
 
+> **Historical artifact — v0.2.0.** This document is the JOSS submission
+> `openjournals/joss-reviews#11102`, rejected on 2026-08-07. It describes
+> v0.2.0 and is kept for the record. The current release is v0.3.2: see
+> `README.md` and `CHANGELOG.md`.
+
 # Summary
 
 `research-timeline` is a command-line tool that records the **process** of a research project — from the first AI interaction that shaped the idea to the final submission and publication — as a structured, versioned JSON timeline. Each event is typed (`T0`–`Tn` for ordered research phases, plus `pivot`, `control`, `submission`, `publication`, `milestone`), carries quantitative **metrics** (e.g., combined z-scores, shots, QPU backend), and **evidence** (git commit hashes, quantum-computing job IDs, data links, code links). The timeline lives as a single plain-JSON file inside the project repository, diffs cleanly with `git`, passes CI validation, and exports to LaTeX tables, Markdown, standalone HTML, or schema.org JSON-LD. It is deliberately minimal, offline-friendly, and free of cloud lock-in.

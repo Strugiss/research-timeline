@@ -18,7 +18,7 @@ It records the full process, from the first AI interaction to journal submission
 | `T3` | 2026-08-09 | Manuscript submitted to Physical Review Letters (es2026aug09_746) |
 | `T4` | 2026-08-10 | research-timeline submitted for pyOpenSci peer review (issue #338) |
 
-Every event carries its metrics and evidence (git commits, QPU job IDs, DOIs).
+Most events carry metrics and evidence (git commits, QPU job IDs, DOIs); `T0` is the initial setup event and has neither.
 
 ## Generated exports
 
@@ -26,8 +26,13 @@ The repository also ships the generated exports of this timeline in `example/`:
 
 - `timeline_output.tex` — LaTeX table, ready for manuscripts
 - `timeline_output.md` — Markdown table
-- `timeline_output.html` — standalone interactive widget
-- `timeline_output.jsonld` — schema.org metadata (ResearchProject)
+- `timeline_output.html` — standalone HTML page
+- `timeline_output.jsonld` — schema.org metadata
+- `timeline_output.csv` — CSV table
+- `timeline_output_gantt.tex` — TikZ Gantt chart
+- `timeline_output_prov.jsonld` — W3C PROV-O provenance
+
+All files are generated from the 9-event `example/timeline.json` with v0.3.2.
 
 ## Minimal walkthrough
 

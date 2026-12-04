@@ -4,7 +4,6 @@
 
 [![CI](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml/badge.svg)](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml)
 [![Docs](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml/badge.svg)](https://github.com/Strugiss/research-timeline/actions/workflows/docs.yml)
-[![Coverage](https://img.shields.io/badge/coverage-%E2%89%A575%25-brightgreen)](https://github.com/Strugiss/research-timeline/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/research-timeline)](https://pypi.org/project/research-timeline/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23247546.svg)](https://doi.org/10.5281/zenodo.23247546)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -151,3 +150,5 @@ Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for tests, cod
 pip install -e ".[dev]"
 pytest tests/ -v
 ```
+
+CI runs on Python 3.11–3.14 and enforces coverage ≥75%.

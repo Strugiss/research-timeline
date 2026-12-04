@@ -1,0 +1,344 @@
+{
+  "@context": {
+    "prov": "http://www.w3.org/ns/prov#",
+    "rt": "https://github.com/Strugiss/research-timeline#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery",
+      "@type": "prov:Bundle",
+      "prov:label": "PASM DTC Discovery",
+      "rt:description": "Observation of Classical Prethermal DTC on IBM Heron",
+      "rt:domain": "quantum"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:agent:author",
+      "@type": "prov:Person",
+      "prov:label": "N47Lab",
+      "rt:affiliation": "independent"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:agent:ai",
+      "@type": "prov:SoftwareAgent",
+      "rt:role": "cognitive_prosthesis"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T0",
+      "@type": "prov:Activity",
+      "prov:label": "First AI interaction: setup, theory, protocol design",
+      "prov:startedAtTime": {
+        "@value": "2026-06-06",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "T0",
+      "rt:tags": [
+        "setup",
+        "theory",
+        "protocol_design"
+      ]
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T1",
+      "@type": "prov:Activity",
+      "prov:label": "First commit: 14 QPU experiments, weighted combined Z > 50 sigma",
+      "prov:startedAtTime": {
+        "@value": "2026-07-31",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "T1",
+      "rt:tags": [
+        "commit",
+        "qpu",
+        "baseline"
+      ],
+      "rt:metrics": {
+        "z_score_combined": 50.0,
+        "experiments": 14,
+        "backend": "ibm_marrakesh"
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T1:evidence:git_commit",
+      "@type": "prov:Entity",
+      "rt:kind": "git_commit",
+      "rt:value": "c3ddc4a",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T1"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T1:evidence:job_ids",
+      "@type": "prov:Entity",
+      "rt:kind": "job_ids",
+      "rt:value": [
+        "marrakesh-pasm-1"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T1"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T2",
+      "@type": "prov:Activity",
+      "prov:label": "Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005",
+      "prov:startedAtTime": {
+        "@value": "2026-08-04",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "T2",
+      "rt:tags": [
+        "replica",
+        "mutual_information"
+      ],
+      "rt:metrics": {
+        "z_score_combined": 39.6,
+        "mi_shared": 0.063,
+        "mi_shared_error": 0.005
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T2:evidence:job_ids",
+      "@type": "prov:Entity",
+      "rt:kind": "job_ids",
+      "rt:value": [
+        "marrakesh-replica-10x"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T2"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:pivot",
+      "@type": "prov:Activity",
+      "prov:label": "Switch to phi-decoupling scan: MI modulated by phi, peak at pi",
+      "prov:startedAtTime": {
+        "@value": "2026-08-04",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "pivot",
+      "rt:tags": [
+        "phi_scan",
+        "phase"
+      ],
+      "rt:metrics": {
+        "mi_peak": 0.047,
+        "mi_peak_error": 0.004
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:pivot:evidence:backend",
+      "@type": "prov:Entity",
+      "rt:kind": "backend",
+      "rt:value": "ibm_kingston",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:pivot"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:control",
+      "@type": "prov:Activity",
+      "prov:label": "Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST",
+      "prov:startedAtTime": {
+        "@value": "2026-08-05",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "control",
+      "rt:tags": [
+        "witness",
+        "control",
+        "decoherence"
+      ],
+      "rt:metrics": {
+        "mi_witness": 0.00013,
+        "mi_qst_discord": 0.728
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:control:evidence:job_ids",
+      "@type": "prov:Entity",
+      "rt:kind": "job_ids",
+      "rt:value": [
+        "kingston-witness-1",
+        "marrakesh-witness-2"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:control"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:milestone",
+      "@type": "prov:Activity",
+      "prov:label": "Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent",
+      "prov:startedAtTime": {
+        "@value": "2026-08-06",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "milestone",
+      "rt:tags": [
+        "scaling",
+        "distance",
+        "summary"
+      ],
+      "rt:metrics": {
+        "mi_3q": 0.159,
+        "z_distance": 34.0
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:milestone:evidence:git_commit",
+      "@type": "prov:Entity",
+      "rt:kind": "git_commit",
+      "rt:value": "pasm-experiments-latest",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:milestone"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:submission",
+      "@type": "prov:Activity",
+      "prov:label": "Submitted to JOSS (paper.md + this timeline as research provenance)",
+      "prov:startedAtTime": {
+        "@value": "2026-08-07",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "submission",
+      "rt:tags": [
+        "joss",
+        "publication"
+      ]
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:submission:evidence:data_links",
+      "@type": "prov:Entity",
+      "rt:kind": "data_links",
+      "rt:value": [
+        "https://github.com/Strugiss/research-timeline"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:submission"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T3",
+      "@type": "prov:Activity",
+      "prov:label": "Manuscript submitted to Physical Review Letters (Letter): 'Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing'",
+      "prov:startedAtTime": {
+        "@value": "2026-08-09",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "submission",
+      "rt:tags": [
+        "aps",
+        "prl",
+        "submission"
+      ],
+      "rt:metrics": {
+        "n_experiments": 14,
+        "z_combined": 50.0,
+        "n_figures": 2,
+        "manuscript_pages": 3,
+        "supplemental_pages": 2
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T3:evidence:manuscript_id",
+      "@type": "prov:Entity",
+      "rt:kind": "manuscript_id",
+      "rt:value": "es2026aug09_746",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T3"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T3:evidence:section",
+      "@type": "prov:Entity",
+      "rt:kind": "section",
+      "rt:value": "L0-04D",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T3"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T3:evidence:type",
+      "@type": "prov:Entity",
+      "rt:kind": "type",
+      "rt:value": "EX+TH",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T3"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T3:evidence:data_links",
+      "@type": "prov:Entity",
+      "rt:kind": "data_links",
+      "rt:value": [
+        "https://github.com/Strugiss/pasm-experiments",
+        "https://doi.org/10.5281/zenodo.21830151",
+        "https://doi.org/10.5281/zenodo.21855879"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T3"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T4",
+      "@type": "prov:Activity",
+      "prov:label": "research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself",
+      "prov:startedAtTime": {
+        "@value": "2026-08-10",
+        "@type": "xsd:date"
+      },
+      "prov:wasAssociatedWith": [
+        "urn:research-timeline:pasm-dtc-discovery:agent:author",
+        "urn:research-timeline:pasm-dtc-discovery:agent:ai"
+      ],
+      "rt:type": "submission",
+      "rt:tags": [
+        "pyopensci",
+        "software_review",
+        "research-timeline"
+      ],
+      "rt:metrics": {
+        "version": "0.2.3",
+        "code_lines": 465,
+        "test_count": 14
+      }
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T4:evidence:issue_link",
+      "@type": "prov:Entity",
+      "rt:kind": "issue_link",
+      "rt:value": "https://github.com/pyOpenSci/software-submission/issues/338",
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T4"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T4:evidence:code_links",
+      "@type": "prov:Entity",
+      "rt:kind": "code_links",
+      "rt:value": [
+        "https://github.com/Strugiss/research-timeline"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T4"
+    },
+    {
+      "@id": "urn:research-timeline:pasm-dtc-discovery:event:T4:evidence:data_links",
+      "@type": "prov:Entity",
+      "rt:kind": "data_links",
+      "rt:value": [
+        "https://doi.org/10.5281/zenodo.21855315"
+      ],
+      "prov:wasGeneratedBy": "urn:research-timeline:pasm-dtc-discovery:event:T4"
+    }
+  ]
+}

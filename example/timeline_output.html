@@ -11,6 +11,7 @@
         .event-date { color: #8892a8; font-size: 0.9em; }
         .event-desc { color: #e0e4ee; margin: 8px 0; }
         .event-metrics { color: #facc15; font-family: monospace; font-size: 0.85em; }
+        .event-evidence { color: #9be7c4; font-family: monospace; font-size: 0.8em; margin-top: 6px; }
         .event-tags { margin-top: 8px; }
         .tag { display: inline-block; background: rgba(111,195,223,0.12); color: #6fc3df; padding: 2px 8px; border-radius: 12px; font-size: 0.75em; margin-right: 4px; }
     </style>
@@ -23,13 +24,15 @@
             <div class="event-date">2026-06-06</div>
             <div class="event-desc">First AI interaction: setup, theory, protocol design</div>
             
+            
             <div class="event-tags"><span class="tag">setup</span><span class="tag">theory</span><span class="tag">protocol_design</span></div>
         </div>
         <div class="event">
             <div class="event-id">T1</div>
             <div class="event-date">2026-07-31</div>
-            <div class="event-desc">First commit: 14 QPU experiments, weighted combined Z > 50 sigma</div>
+            <div class="event-desc">First commit: 14 QPU experiments, weighted combined Z &gt; 50 sigma</div>
             <div class="event-metrics">z_score_combined=50.0 | experiments=14 | backend=ibm_marrakesh</div>
+            <div class="event-evidence">git c3ddc4a; jobs: marrakesh-pasm-1</div>
             <div class="event-tags"><span class="tag">commit</span><span class="tag">qpu</span><span class="tag">baseline</span></div>
         </div>
         <div class="event">
@@ -37,6 +40,7 @@
             <div class="event-date">2026-08-04</div>
             <div class="event-desc">Replica 10x: Z = 39.6 sigma, shared MI 0.063 +/- 0.005</div>
             <div class="event-metrics">z_score_combined=39.6 | mi_shared=0.063 | mi_shared_error=0.005</div>
+            <div class="event-evidence">jobs: marrakesh-replica-10x</div>
             <div class="event-tags"><span class="tag">replica</span><span class="tag">mutual_information</span></div>
         </div>
         <div class="event">
@@ -44,6 +48,7 @@
             <div class="event-date">2026-08-04</div>
             <div class="event-desc">Switch to phi-decoupling scan: MI modulated by phi, peak at pi</div>
             <div class="event-metrics">mi_peak=0.047 | mi_peak_error=0.004</div>
+            <div class="event-evidence">backend: ibm_kingston</div>
             <div class="event-tags"><span class="tag">phi_scan</span><span class="tag">phase</span></div>
         </div>
         <div class="event">
@@ -51,6 +56,7 @@
             <div class="event-date">2026-08-05</div>
             <div class="event-desc">Witness control: MI = 0.00013 (zero), cross-check with DISCORD/QST</div>
             <div class="event-metrics">mi_witness=0.00013 | mi_qst_discord=0.728</div>
+            <div class="event-evidence">jobs: kingston-witness-1, marrakesh-witness-2</div>
             <div class="event-tags"><span class="tag">witness</span><span class="tag">control</span><span class="tag">decoherence</span></div>
         </div>
         <div class="event">
@@ -58,6 +64,7 @@
             <div class="event-date">2026-08-06</div>
             <div class="event-desc">Scaling study: MI peaks at 3 qubits (0.159) and remains distance-independent</div>
             <div class="event-metrics">mi_3q=0.159 | z_distance=34.0</div>
+            <div class="event-evidence">git pasm-exp</div>
             <div class="event-tags"><span class="tag">scaling</span><span class="tag">distance</span><span class="tag">summary</span></div>
         </div>
         <div class="event">
@@ -65,7 +72,24 @@
             <div class="event-date">2026-08-07</div>
             <div class="event-desc">Submitted to JOSS (paper.md + this timeline as research provenance)</div>
             
+            <div class="event-evidence">data: https://github.com/Strugiss/research-timeline</div>
             <div class="event-tags"><span class="tag">joss</span><span class="tag">publication</span></div>
+        </div>
+        <div class="event">
+            <div class="event-id">T3</div>
+            <div class="event-date">2026-08-09</div>
+            <div class="event-desc">Manuscript submitted to Physical Review Letters (Letter): &#x27;Observation of a Classical Prethermal Discrete Time Crystal on a Superconducting Quantum Processor via Phase-Anchored State Multiplexing&#x27;</div>
+            <div class="event-metrics">n_experiments=14 | z_combined=50.0 | n_figures=2 | manuscript_pages=3 | supplemental_pages=2</div>
+            <div class="event-evidence">data: https://github.com/Strugiss/pasm-experiments, https://doi.org/10.5281/zenodo.21830151, https://doi.org/10.5281/zenodo.21855879; manuscript_id: es2026aug09_746; section: L0-04D; type: EX+TH</div>
+            <div class="event-tags"><span class="tag">aps</span><span class="tag">prl</span><span class="tag">submission</span></div>
+        </div>
+        <div class="event">
+            <div class="event-id">T4</div>
+            <div class="event-date">2026-08-10</div>
+            <div class="event-desc">research-timeline submitted for pyOpenSci peer review (issue #338): first software peer-review submission of the tool itself</div>
+            <div class="event-metrics">version=0.2.3 | code_lines=465 | test_count=14</div>
+            <div class="event-evidence">data: https://doi.org/10.5281/zenodo.21855315; code: https://github.com/Strugiss/research-timeline; issue_link: https://github.com/pyOpenSci/software-submission/issues/338</div>
+            <div class="event-tags"><span class="tag">pyopensci</span><span class="tag">software_review</span><span class="tag">research-timeline</span></div>
         </div>    </div>
 </body>
 </html>
